@@ -17,6 +17,8 @@ in
    ./programs/claude-code
    # Likewise: the App Store install plus a system activation step.
    ./programs/xcode
+   # Likewise: a pinned release binary and an environment variable.
+   ./programs/herdr-core
   ];
 
   # It me

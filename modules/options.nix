@@ -139,6 +139,11 @@
       and the first-launch components installed. Requires a one-time sign-in
       to App Store.app; see `mine.homebrew.masApps`
     '';
+
+    herdr-core.enable = lib.mkEnableOption ''
+      herdr-core (`hc`), pinned from Herdr's release, so the Herdr phone app
+      can reach this Mac over SSH. Telemetry off
+    '';
   };
 
   # What to install from Homebrew. This is the "wanted by a person" half of the

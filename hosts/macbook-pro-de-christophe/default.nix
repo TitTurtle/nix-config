@@ -36,6 +36,8 @@
     claude-code.enable = true;
     # From the App Store; sign in to App Store.app once before switching.
     xcode.enable = true;
+    # `hc`, for the Herdr phone app.
+    herdr-core.enable = true;
   };
 
   # WeMaintain: ~/.aws/config, withPg and friends, the Pritunl VPN, wm-login
