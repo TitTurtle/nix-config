@@ -53,6 +53,9 @@ with pkgs; [
   # signal-desktop
 
   nixd
+  # For Claude Code's typescript-lsp plugin. VS Code started from the Dock never
+  # sees a project's dev shell, so the server has to be in the user profile.
+  typescript-language-server
   github-cli
   terraform
 
