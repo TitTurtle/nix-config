@@ -53,6 +53,7 @@
       "discord"
       "docker-desktop"
       "google-chrome"
+      "herdr-app"
       "openlens"
       "pgadmin4"
       "slack"
