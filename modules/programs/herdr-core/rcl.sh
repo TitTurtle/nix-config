@@ -8,13 +8,41 @@
 
 usage() {
   cat <<'EOF'
-Usage: rcl [name] [-d dir] [-a claude|agy] [-y] [--bg] [-- agent args...]
+rcl: start Claude Code or Antigravity in herdr-core, so the session shows in
+the Herdr app on this Mac and in the Herdr phone app (over Tailscale SSH).
 
-  name     terminal name (default: <agent>-<folder>), made unique
-  -d DIR   folder to start in (default: ask, the current one)
-  -a AGENT claude or agy (default: ask, claude)
-  -y       take the defaults without asking
-  --bg     do not attach here afterwards
+Usage: rcl [name] [-d dir] [-a claude|agy] [-c | -r id] [-y] [--bg] [-- args...]
+
+  name      terminal name (default: <agent>-<folder>), made unique with -2, -3
+  -d DIR    folder to start in (default: ask, the current one)
+  -a AGENT  claude or agy, Antigravity (default: ask, claude)
+  -c        continue the most recent conversation in that folder
+  -r ID     resume the conversation with that id
+  -y        take the defaults without asking
+  --bg      do not attach here afterwards
+  --        the rest goes to the agent as is
+
+It asks the folder and the agent, starts the session in the Herdr app's space
+for that repo (a new tab, named after the session), then attaches it here:
+ctrl+\ detaches, the session keeps running.
+
+Examples
+  rcl                          ask, then start and attach
+  rcl api -y                   claude in this folder, terminal "api"
+  rcl -a agy -d ~/dev/front    Antigravity in ~/dev/front
+  ssh <mac> rcl -y --bg        start one from another machine, no attach
+
+Move a session started with plain `claude` (or `agy`) into rcl
+  quit it first (/exit), then in the same folder:
+  rcl -y -c                    continue the last conversation here
+  rcl -y -r <id>               a given one: the id Claude prints when it quits
+  rcl -y -- --resume           Claude's picker, in the attached terminal
+  rcl -a agy -y -c             same for Antigravity
+
+Look after sessions
+  hc ls                        running sessions
+  hc attach <name>             open one here (ctrl+\ detaches)
+  hc kill <name>; hc rm <name> end one, then remove it from the lists
 EOF
 }
 
@@ -23,12 +51,15 @@ dir=""
 agent=""
 yes=0
 bg=0
+resume=()
 agent_args=()
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -d) dir="${2:?-d needs a folder}"; shift 2 ;;
     -a) agent="${2:?-a needs claude or agy}"; shift 2 ;;
+    -c) resume=(--continue); shift ;;
+    -r) resume=(--resume "${2:?-r needs a conversation id}"); shift 2 ;;
     -y) yes=1; shift ;;
     --bg) bg=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -91,7 +122,7 @@ tab="tb$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 
 hc run --bg --keep --no-parent --name "$name" --cwd "$dir" \
   --label "herdr.space=$space" --label "herdr.tab=$tab" \
-  -- "${cmd[@]}" "${agent_args[@]}" >/dev/null
+  -- "${cmd[@]}" "${resume[@]}" "${agent_args[@]}" >/dev/null
 
 # The tab is called by its number until the app names it; best effort.
 if [ "$app_running" -eq 1 ]; then
