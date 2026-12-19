@@ -221,6 +221,12 @@
       `mine.desktop.betterdisplay.enable`; the store path of `betterdisplaycli`
       is compiled into the binary
     '';
+
+    tailscale.enable = lib.mkEnableOption ''
+      Tailscale as the open-source tailscaled launchd daemon (nix-darwin's
+      `services.tailscale`) rather than the GUI app, so the Mac can be a
+      Tailscale SSH server. Remove the `tailscale-app` cask first
+    '';
   };
 
   # Work (#8). The one "profile" this repo has, built concretely: a team

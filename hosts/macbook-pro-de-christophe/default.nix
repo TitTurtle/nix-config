@@ -26,6 +26,8 @@
 
   mine.services = {
     screen-lock-monitor.enable = false;
+    # tailscaled, so this Mac can be reached over Tailscale SSH.
+    tailscale.enable = true;
   };
 
   mine.programs = {
@@ -43,6 +45,7 @@
   mine.homebrew = {
     brews = [ ];
     casks = [
+      "antigravity-cli"
       "claude"
       "claude-code@latest"
       "discord"
