@@ -10,7 +10,17 @@
 
 {
   config = lib.mkIf config.mine.programs.herdr-core.enable {
-    environment.systemPackages = [ (pkgs.callPackage ./package.nix { }) ];
+    environment.systemPackages = [
+      (pkgs.callPackage ./package.nix { })
+      # `rcl`: start Claude or Antigravity in herdr-core, in the app's space for
+      # the repo. hc, claude and agy come from PATH, so it follows the installed
+      # ones; gum asks, jq reads hc's and the app's JSON.
+      (pkgs.writeShellApplication {
+        name = "rcl";
+        runtimeInputs = with pkgs; [ coreutils git gum jq ];
+        text = builtins.readFile ./rcl.sh;
+      })
+    ];
 
     # Anonymous daily usage counts are on by default. Both: shells read the
     # first, and `hc` starts its core through launchd, which reads the second.
