@@ -40,7 +40,8 @@
     "miro@claude-plugins-official": true,
     "avoid-ai-writing@conorbronsdon-skills": true,
     "nopus@nopus": true,
-    "sam@wemaintain": true
+    "sam@wemaintain": true,
+    "wm@wemaintain": true
   },
   "extraKnownMarketplaces": {
     "conorbronsdon-skills": {
@@ -58,7 +59,7 @@
     "wemaintain": {
       "source": {
         "source": "directory",
-        "path": "/Users/christophe/dev/backend/packages/claude"
+        "path": "/Users/christophe/dev/garden"
       }
     }
   },
@@ -68,10 +69,28 @@
       "effortLevel": "medium"
     },
     "claude-opus-5-5": {
+      "effortLevel": "high",
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
   "theme": "dark",
   "switchModelsOnFlag": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/herdr-agent-state.sh\"; [ -f \"$f\" ] && bash \"$f\" session || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
 }
