@@ -12,6 +12,17 @@ NC=$'\033[0m'
 HOST="${1:-$(hostname -s)}"
 if [ "$#" -gt 0 ]; then shift; fi
 
+# The short hostname's case is not stable on macOS and flake attributes are
+# case-sensitive: use the hosts/ directory's real name (see build-switch.sh).
+host_lower="$(echo "$HOST" | tr '[:upper:]' '[:lower:]')"
+for candidate in hosts/*/; do
+  candidate="$(basename "$candidate")"
+  if [ "$(echo "$candidate" | tr '[:upper:]' '[:lower:]')" = "$host_lower" ]; then
+    HOST="$candidate"
+    break
+  fi
+done
+
 FLAKE_SYSTEM="darwinConfigurations.${HOST}.system"
 
 export NIXPKGS_ALLOW_UNFREE=1
